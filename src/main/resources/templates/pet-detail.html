@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/common :: head}"></th:block>
+</head>
+<body>
+    <th:block th:replace="~{fragments/common :: layout}"></th:block>
+    <main class="main-content" id="app">
+        <div class="loading-text">加载中...</div>
+    </main>
+    <script th:inline="javascript">
+    var id=window.location.pathname.split('/').pop();
+    fetch('/pet-info/api/'+id).then(r=>r.json()).then(res=>{
+        var p=res.data;if(!p){document.getElementById('app').innerHTML='<div class="empty-state">宠物不存在</div>';return}
+        var sb=p.isNeutered?'✅已绝育':'❌未绝育';
+        var sh=p.isInHeat?'🔥发情期':'—';
+        var html='<header class="top-bar"><h1>📋 '+p.petName+'</h1><a href="/pets" class="btn btn-ghost">←返回</a></header>';
+        html+='<div class="detail-layout"><div class="detail-photo">'+(p.photoUrl?'<img src="'+p.photoUrl+'" class="detail-img" alt="'+p.petName+'">':'<div class="detail-photo-placeholder"><svg viewBox="0 0 120 120" width="100" height="100"><circle cx="60" cy="50" r="35" fill="#FFE4E1"/><circle cx="45" cy="45" r="8" fill="#333"/><circle cx="73" cy="45" r="8" fill="#333"/><ellipse cx="59" cy="58" rx="6" ry="4" fill="#FFB6C1"/></svg><span>暂无照片</span></div>')+'</div>';
+        html+='<div class="detail-info"><div class="detail-header"><h2>'+p.petName+'</h2><span class="badge badge-lg '+(p.healthStatus==='健康'?'badge-green':p.healthStatus==='待诊'?'badge-orange':'badge-blue')+'">'+p.healthStatus+'</span></div>';
+        html+='<div class="detail-grid"><div class="detail-item"><span class="detail-label">🐾类型</span><span class="detail-value">'+p.typeName+'（'+p.category+'）</span></div>';
+        html+='<div class="detail-item"><span class="detail-label">⚧性别</span><span class="detail-value">'+p.gender+'</span></div>';
+        html+='<div class="detail-item"><span class="detail-label">📅年龄</span><span class="detail-value">'+p.age+'个月</span></div>';
+        html+='<div class="detail-item"><span class="detail-label">🎨颜色</span><span class="detail-value">'+p.color+'</span></div>';
+        html+='<div class="detail-item"><span class="detail-label">✂️绝育</span><span class="detail-value">'+sb+'</span></div>';
+        html+='<div class="detail-item"><span class="detail-label">💕发情</span><span class="detail-value">'+sh+'</span></div>';
+        html+='<div class="detail-item" style="grid-column:1/-1"><span class="detail-label">📋过往病史</span><span class="detail-value">'+(p.medicalHistory||'无')+'</span></div>';
+        html+='<div class="detail-item" style="grid-column:1/-1"><span class="detail-label">💊当前治疗</span><span class="detail-value">'+(p.currentTreatment||'无')+'</span></div>';
+        if(p.isPurchasable)html+='<div class="detail-item"><span class="detail-label">💰价格</span><span class="detail-value" style="color:#FF85A2;font-size:20px">¥'+p.price+'</span></div>';
+        html+='</div>';
+        if(p.isAdoptable)html+='<div style="margin-top:20px;padding:16px;background:#E8F5E9;border-radius:10px;text-align:center"><span style="font-size:18px">🏠 这只小可爱正在等待领养！</span><br><a href="/user/adopt" class="btn btn-primary" style="margin-top:8px">去领养</a></div>';
+        if(p.isPurchasable)html+='<div style="margin-top:20px;padding:16px;background:#FFF3E0;border-radius:10px;text-align:center"><span style="font-size:18px">🛒 这只萌宠可以购买哦！</span><br><a href="/user/purchase" class="btn btn-primary" style="margin-top:8px">去购买</a></div>';
+        html+='</div></div>';
+        document.getElementById('app').innerHTML=html;
+    });
+    </script>
+</body>
+</html>

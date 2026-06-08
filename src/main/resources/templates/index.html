@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/common :: head}"></th:block>
+    <style>
+    /* 轮播图样式 */
+    .carousel { position:relative; height:340px; border-radius:20px; overflow:hidden; margin-bottom:28px; box-shadow:0 8px 30px rgba(255,133,162,0.2); }
+    .carousel-slides { display:flex; width:300%; height:100%; animation:slideAnim 12s infinite; }
+    .carousel-slide { width:33.333%; height:100%; display:flex; align-items:center; justify-content:center; position:relative; }
+    .carousel-slide:nth-child(1) { background:url('/img/banner1.png') center/cover no-repeat; }
+    .carousel-slide:nth-child(2) { background:url('/img/banner2.png') center/cover no-repeat; }
+    .carousel-slide:nth-child(3) { background:url('/img/banner3.png') center/cover no-repeat; }
+    @keyframes slideAnim { 0%,30%{transform:translateX(0)} 35%,63%{transform:translateX(-33.333%)} 68%,96%{transform:translateX(-66.666%)} 100%{transform:translateX(0)} }
+    .carousel-dots { position:absolute; bottom:16px; left:50%; transform:translateX(-50%); display:flex; gap:10px; z-index:5; }
+    .carousel-dot { width:12px; height:12px; border-radius:50%; background:rgba(255,255,255,0.5); cursor:pointer; transition:0.3s; }
+    .carousel-dot.active { background:#FFF; transform:scale(1.3); }
+    .slide-content { text-align:center; color:#FFF; padding:40px; }
+    .slide-content h2 { font-size:36px; font-weight:800; margin-bottom:12px; text-shadow:0 4px 12px rgba(0,0,0,0.15); }
+    .slide-content p { font-size:16px; opacity:0.95; line-height:1.6; max-width:500px; margin:0 auto; }
+    .slide-icon { font-size:72px; margin-bottom:12px; }
+    /* 宠物展示区 */
+    .pets-showcase { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; margin-bottom:28px; }
+    .pet-show-card { background:#FFF; border-radius:16px; overflow:hidden; box-shadow:0 2px 12px rgba(200,180,210,0.15); transition:0.3s; cursor:pointer; }
+    .pet-show-card:hover { transform:translateY(-6px); box-shadow:0 8px 30px rgba(200,180,210,0.25); }
+    .pet-show-body { padding:16px; }
+    .pet-show-body h4 { font-size:16px; margin-bottom:6px; }
+    .pet-show-meta { display:flex; gap:6px; flex-wrap:wrap; font-size:12px; color:#999; }
+    .pet-show-meta span { background:#F3EFFF; padding:2px 8px; border-radius:10px; }
+    @media(max-width:1024px){ .pets-showcase{grid-template-columns:repeat(2,1fr)} }
+    @media(max-width:600px){ .pets-showcase{grid-template-columns:1fr} .carousel{height:200px} }
+    </style>
+</head>
+<body>
+    <th:block th:replace="~{fragments/common :: layout}"></th:block>
+
+    <main class="main-content">
+        <!-- ====== 轮播图 ====== -->
+        <div class="carousel">
+            <div class="carousel-slides">
+                <div class="carousel-slide"></div>
+                <div class="carousel-slide"></div>
+                <div class="carousel-slide"></div>
+            </div>
+            <div class="carousel-dots">
+                <span class="carousel-dot active" onclick="goSlide(0)"></span>
+                <span class="carousel-dot" onclick="goSlide(1)"></span>
+                <span class="carousel-dot" onclick="goSlide(2)"></span>
+            </div>
+        </div>
+
+        <!-- ====== 统计卡片 ====== -->
+        <section class="stats-row">
+            <div class="stat-card stat-pink">
+                <div class="stat-icon"><span style="font-size:40px">🐶</span></div>
+                <div class="stat-info"><span class="stat-num" th:text="${petCount}">0</span><span class="stat-label">在院宠物</span></div>
+            </div>
+            <div class="stat-card stat-purple">
+                <div class="stat-icon"><span style="font-size:40px">💊</span></div>
+                <div class="stat-info"><span class="stat-num" th:text="${treatCount}">0</span><span class="stat-label">治疗中</span></div>
+            </div>
+            <div class="stat-card stat-green">
+                <div class="stat-icon"><span style="font-size:40px">🏠</span></div>
+                <div class="stat-info"><span class="stat-num" th:text="${adoptableCount}">0</span><span class="stat-label">可领养</span></div>
+            </div>
+            <div class="stat-card stat-orange">
+                <div class="stat-icon"><span style="font-size:40px">🛒</span></div>
+                <div class="stat-info"><span class="stat-num" th:text="${purchasableCount}">0</span><span class="stat-label">可购买</span></div>
+            </div>
+        </section>
+
+        <!-- ====== 在院宠物展示 ====== -->
+        <section class="card" style="margin-bottom:28px">
+            <h3 style="margin-bottom:16px">🐾 在院萌宠 <a href="/pets" style="font-size:13px;color:var(--pink-dark);margin-left:8px">查看全部 →</a></h3>
+            <div class="pets-showcase">
+                <th:block th:each="pet : ${displayPets}">
+                <div class="pet-show-card" onclick="location.href='/pet-detail/'+${pet.id}">
+                    <div class="pet-show-img">
+                        <img th:if="${pet.photoUrl != null}" th:src="@{${pet.photoUrl}}" alt="宠物照片">
+                        <div th:unless="${pet.photoUrl != null}" style="font-size:56px;opacity:0.3">
+                            <th:block th:switch="${pet.gender}">🐕</th:block>
+                        </div>
+                    </div>
+                    <div class="pet-show-body">
+                        <h4 th:text="${pet.petName}">宠物名</h4>
+                        <span class="badge badge-cat" th:text="${pet.typeName}+'·'+${pet.category}" style="margin-bottom:6px">品种</span>
+                        <div class="pet-show-meta">
+                            <span th:text="${pet.gender}">性别</span>
+                            <span th:text="${pet.age+'个月'}">年龄</span>
+                            <span class="badge" th:classappend="${pet.healthStatus=='健康'}?'badge-green':(${pet.healthStatus=='待诊'}?'badge-orange':'badge-blue')" th:text="${pet.healthStatus}">状态</span>
+                        </div>
+                        <div style="font-size:12px;color:#999;margin-top:4px;line-height:1.4" th:if="${pet.medicalHistory!=null}" th:text="'📋'+${pet.medicalHistory}"></div>
+                        <div style="font-size:12px;color:#999;margin-top:2px" th:text="'💊'+( ${pet.currentTreatment}?:'暂无治疗' )"></div>
+                    </div>
+                </div>
+                </th:block>
+            </div>
+        </section>
+
+        <!-- ====== 图表 + 类型卡片 ====== -->
+        <section class="index-grid">
+            <div class="card chart-card">
+                <h3>📊 宠物类型分布</h3>
+                <div id="pieChart" style="width:100%;height:340px"></div>
+            </div>
+            <div class="card type-cards-card">
+                <h3>🐾 宠物类型一览 <span style="font-size:13px;color:#999;font-weight:400" id="typePageInfo"></span></h3>
+                <div class="q-cards-grid" id="qCardsGrid"></div>
+                <div style="display:flex;justify-content:center;gap:8px;margin-top:16px" id="typePager"></div>
+            </div>
+        </section>
+    </main>
+
+    <script th:inline="javascript">
+    // 轮播图手动切换
+    var slides=document.querySelector('.carousel-slides');var dots=document.querySelectorAll('.carousel-dot');
+    function goSlide(n){slides.style.animation='none';slides.style.transform='translateX(-'+(n*33.333)+'%)';dots.forEach(function(d,i){d.classList.toggle('active',i===n)});setTimeout(function(){slides.style.animation='slideAnim 12s infinite';var activeDot=Math.round((parseInt(slides.style.transform.replace('translateX(','').replace('%)',''))||0)/-33.333);dots.forEach(function(d,i){d.classList.toggle('active',i===activeDot)})},8000)}
+    // ECharts
+    // 类型一览分页
+    var allTypes=/*[[${petTypes}]]*/[];
+    var typePage=0, pageSize=6;
+    function getTypeSvg(name){var d='<svg viewBox="0 0 120 120" width="70" height="70"><circle cx="60" cy="50" r="28" fill="#FFDAB9"/><circle cx="47" cy="46" r="6" fill="#333"/><circle cx="47" cy="46" r="3" fill="#FFF"/><circle cx="69" cy="46" r="6" fill="#333"/><circle cx="69" cy="46" r="3" fill="#FFF"/><ellipse cx="58" cy="58" rx="4" ry="3" fill="#FFB6C1"/></svg>';var svgs={'中华田园犬':'<svg viewBox="0 0 120 120" width="70" height="70"><ellipse cx="60" cy="50" rx="26" ry="24" fill="#D2B48C"/><ellipse cx="60" cy="52" rx="18" ry="15" fill="#FFF8DC"/><circle cx="47" cy="46" r="5" fill="#333"/><circle cx="47" cy="46" r="2.5" fill="#FFF"/><circle cx="69" cy="46" r="5" fill="#333"/><circle cx="69" cy="46" r="2.5" fill="#FFF"/><ellipse cx="58" cy="56" rx="5" ry="3" fill="#333"/><path d="M54 60 Q58 64 62 60" stroke="#333" stroke-width="1.5" fill="none"/><ellipse cx="36" cy="30" rx="8" ry="9" fill="#D2B48C"/><ellipse cx="84" cy="30" rx="8" ry="9" fill="#D2B48C"/><ellipse cx="60" cy="76" rx="14" ry="6" fill="#D2B48C"/></svg>','柴犬':'<svg viewBox="0 0 120 120" width="70" height="70"><ellipse cx="60" cy="52" rx="28" ry="26" fill="#F4A460"/><ellipse cx="60" cy="54" rx="20" ry="18" fill="#FFF8F0"/><circle cx="48" cy="48" r="5" fill="#333"/><circle cx="48" cy="48" r="2.5" fill="#FFF"/><circle cx="68" cy="48" r="5" fill="#333"/><circle cx="68" cy="48" r="2.5" fill="#FFF"/><ellipse cx="58" cy="58" rx="5" ry="3.5" fill="#333"/><path d="M54 62 Q58 67 62 62" stroke="#333" stroke-width="2" fill="none"/><ellipse cx="36" cy="28" rx="8" ry="10" fill="#F4A460"/><ellipse cx="84" cy="28" rx="8" ry="10" fill="#F4A460"/><ellipse cx="60" cy="78" rx="14" ry="6" fill="#F4A460"/></svg>','英短蓝猫':'<svg viewBox="0 0 120 120" width="70" height="70"><ellipse cx="60" cy="52" rx="30" ry="28" fill="#B0C4DE"/><circle cx="44" cy="46" r="6.5" fill="#5B8C5A"/><circle cx="44" cy="46" r="3.5" fill="#333"/><circle cx="45" cy="43" r="1.5" fill="#FFF"/><circle cx="72" cy="46" r="6.5" fill="#5B8C5A"/><circle cx="72" cy="46" r="3.5" fill="#333"/><circle cx="73" cy="43" r="1.5" fill="#FFF"/><ellipse cx="58" cy="56" rx="4" ry="2.8" fill="#FFB6C1"/><polygon points="32,32 28,12 44,28" fill="#B0C4DE"/><polygon points="36,30 33,18 44,28" fill="#FFB6C1"/><polygon points="80,32 84,12 68,28" fill="#B0C4DE"/><polygon points="76,30 79,18 68,28" fill="#FFB6C1"/><ellipse cx="60" cy="80" rx="18" ry="8" fill="#B0C4DE"/></svg>','垂耳兔':'<svg viewBox="0 0 120 120" width="70" height="70"><ellipse cx="60" cy="50" rx="28" ry="26" fill="#FFF5F5"/><ellipse cx="28" cy="22" rx="8" ry="22" fill="#FFF" transform="rotate(15,28,22)"/><ellipse cx="28" cy="22" rx="5" ry="16" fill="#FFB6C1" transform="rotate(15,28,22)"/><ellipse cx="88" cy="22" rx="8" ry="22" fill="#FFF" transform="rotate(-15,88,22)"/><ellipse cx="88" cy="22" rx="5" ry="16" fill="#FFB6C1" transform="rotate(-15,88,22)"/><circle cx="47" cy="44" r="5.5" fill="#333"/><circle cx="47" cy="44" r="3" fill="#FFF"/><circle cx="69" cy="44" r="5.5" fill="#333"/><circle cx="69" cy="44" r="3" fill="#FFF"/><ellipse cx="58" cy="54" rx="3.5" ry="2.5" fill="#FFB6C1"/><ellipse cx="60" cy="76" rx="20" ry="12" fill="#FFF"/></svg>','金丝熊':'<svg viewBox="0 0 120 120" width="70" height="70"><ellipse cx="60" cy="52" rx="26" ry="24" fill="#DAA520"/><ellipse cx="60" cy="54" rx="17" ry="14" fill="#FFF8DC"/><circle cx="38" cy="32" r="7" fill="#DAA520"/><circle cx="38" cy="32" r="4" fill="#FFB6C1"/><circle cx="78" cy="32" r="7" fill="#DAA520"/><circle cx="78" cy="32" r="4" fill="#FFB6C1"/><circle cx="47" cy="48" r="7" fill="#333"/><circle cx="47" cy="48" r="4" fill="#FFF"/><circle cx="69" cy="48" r="7" fill="#333"/><circle cx="69" cy="48" r="4" fill="#FFF"/><ellipse cx="58" cy="58" rx="3.5" ry="2.5" fill="#FFB6C1"/><ellipse cx="60" cy="78" rx="14" ry="8" fill="#DAA520"/></svg>','玄凤鹦鹉':'<svg viewBox="0 0 120 120" width="70" height="70"><ellipse cx="60" cy="50" rx="22" ry="24" fill="#F5F5DC"/><path d="M56 28 Q54 10 50 6" stroke="#FFD700" stroke-width="3" fill="#FFD700"/><path d="M60 26 Q62 8 60 4" stroke="#FFD700" stroke-width="3.5" fill="#FFD700"/><path d="M64 28 Q68 10 72 6" stroke="#FFD700" stroke-width="3" fill="#FFD700"/><circle cx="48" cy="44" r="5.5" fill="#333"/><circle cx="48" cy="44" r="3" fill="#FFF"/><circle cx="68" cy="44" r="5.5" fill="#333"/><circle cx="68" cy="44" r="3" fill="#FFF"/><circle cx="40" cy="52" r="6" fill="#FF6347" opacity="0.8"/><circle cx="76" cy="52" r="6" fill="#FF6347" opacity="0.8"/><polygon points="56,56 60,56 58,64" fill="#FFA500"/></svg>'};return svgs[name]||d}
+    function renderTypePage(){
+        var start=typePage*pageSize, end=Math.min(start+pageSize, allTypes.length);
+        var h='';for(var i=start;i<end;i++){var t=allTypes[i];h+='<div class="q-card"><div class="q-avatar">'+getTypeSvg(t.typeName)+'</div><div class="q-info"><span class="q-name">'+t.typeName+'</span><span class="q-cat">'+t.category+'</span></div></div>'}
+        document.getElementById('qCardsGrid').innerHTML=h;
+        document.getElementById('typePageInfo').textContent='('+(start+1)+'-'+end+'/'+allTypes.length+')';
+        var ph='';var total=Math.ceil(allTypes.length/pageSize);
+        if(typePage>0)ph+='<button class="page-btn" onclick="typePage=0;renderTypePage()">«</button><button class="page-btn" onclick="typePage--;renderTypePage()">‹</button>';
+        ph+='<span style="padding:6px 12px;font-size:14px;color:#999">'+(typePage+1)+'/'+total+'</span>';
+        if(typePage<total-1)ph+='<button class="page-btn" onclick="typePage++;renderTypePage()">›</button><button class="page-btn" onclick="typePage='+(total-1)+';renderTypePage()">»</button>';
+        document.getElementById('typePager').innerHTML=ph;
+    }
+    if(allTypes.length>0)renderTypePage();
+
+    // ECharts
+    fetch('/api/stats').then(r=>r.json()).then(data=>{var c=echarts.init(document.getElementById('pieChart'));c.setOption({tooltip:{trigger:'item',formatter:'{b}:{c}只({d}%)'},series:[{type:'pie',radius:['40%','70%'],itemStyle:{borderRadius:8,borderColor:'#FFF',borderWidth:3},label:{formatter:'{b}\n{d}%'},data:data.map(function(d,i){return{name:d.typeName||d.name,value:d.count,itemStyle:{color:['#FFB6C1','#FFD700','#87CEEB','#DDA0DD','#98FB98','#FFA07A','#B0C4DE','#F0E68C'][i%8]}}})}]});window.addEventListener('resize',()=>c.resize())});
+    </script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/common :: head}"></th:block>
+</head>
+<body>
+    <th:block th:replace="~{fragments/common :: sidebar}"></th:block>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <h1 th:text="${petType == null} ? '✨ 新增宠物类型' : '✏️ 编辑宠物类型'">新增宠物类型</h1>
+            <a href="/pet-type/list" class="btn btn-ghost">← 返回列表</a>
+        </header>
+
+        <div class="card form-card">
+            <form id="typeForm" enctype="multipart/form-data">
+                <input type="hidden" id="typeId" th:value="${petType?.id}">
+
+                <div class="form-group">
+                    <label>类型名称 <span class="required">*</span></label>
+                    <input type="text" id="typeName" class="input" placeholder="如：柴犬、英短猫" required th:value="${petType?.typeName}">
+                </div>
+
+                <div class="form-group">
+                    <label>类型分类 <span class="required">*</span></label>
+                    <select id="category" class="input" required>
+                        <option value="">请选择分类</option>
+                        <option value="犬" th:selected="${petType?.category == '犬'}">🐕 犬</option>
+                        <option value="猫" th:selected="${petType?.category == '猫'}">🐱 猫</option>
+                        <option value="兔" th:selected="${petType?.category == '兔'}">🐰 兔</option>
+                        <option value="小型萌宠" th:selected="${petType?.category == '小型萌宠'}">🐹 小型萌宠</option>
+                        <option value="鸟" th:selected="${petType?.category == '鸟'}">🐦 鸟</option>
+                        <option value="爬行/两栖" th:selected="${petType?.category == '爬行/两栖'}">🦎 爬行/两栖</option>
+                        <option value="鱼" th:selected="${petType?.category == '鱼'}">🐟 鱼</option>
+                        <option value="虫" th:selected="${petType?.category == '虫'}">🕷️ 虫</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>类型描述</label>
+                    <textarea id="description" class="input" rows="4" placeholder="描述该宠物类型的特点..." th:text="${petType?.description}"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>代表图片</label>
+                    <div class="upload-area">
+                        <div class="upload-preview" id="previewContainer">
+                            <div id="uploadPlaceholder" class="upload-placeholder">
+                                <svg viewBox="0 0 48 48" width="48" height="48">
+                                    <rect x="6" y="8" width="36" height="32" rx="4" fill="#E8E0F0"/>
+                                    <circle cx="16" cy="18" r="5" fill="#D5C8E8"/>
+                                    <path d="M6 32 L18 24 L26 30 L34 20 L42 28 V36a4 4 0 01-4 4H10a4 4 0 01-4-4V32z" fill="#D5C8E8"/>
+                                </svg>
+                                <span>点击或拖拽上传图片</span>
+                            </div>
+                        </div>
+                        <input type="file" id="imageFile" class="file-input" accept="image/*" onchange="previewImage(this)">
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" id="submitBtn">💾 保存</button>
+                    <a href="/pet-type/list" class="btn btn-ghost">取消</a>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script th:inline="javascript">
+        var typeId = document.getElementById('typeId').value;
+
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('imagePreview').src = e.target.result;
+                    document.getElementById('imagePreview').style.display = 'block';
+                    document.getElementById('uploadPlaceholder').style.display = 'none';
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        document.getElementById('typeForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            var formData = new FormData();
+            formData.append('typeName', document.getElementById('typeName').value);
+            formData.append('category', document.getElementById('category').value);
+            formData.append('description', document.getElementById('description').value);
+            var file = document.getElementById('imageFile').files[0];
+            if (file) formData.append('imageFile', file);
+
+            var url = typeId ? '/pet-type/api/' + typeId : '/pet-type/api';
+            var method = typeId ? 'PUT' : 'POST';
+
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('submitBtn').textContent = '保存中...';
+
+            fetch(url, { method: method, body: formData })
+            .then(r => r.json())
+            .then(res => {
+                alert(res.message);
+                if (res.code === 200) {
+                    window.location.href = '/pet-type/list';
+                }
+            })
+            .catch(err => {
+                alert('保存失败：' + err.message);
+            })
+            .finally(() => {
+                document.getElementById('submitBtn').disabled = false;
+                document.getElementById('submitBtn').textContent = '💾 保存';
+            });
+        });
+    </script>
+</body>
+</html>

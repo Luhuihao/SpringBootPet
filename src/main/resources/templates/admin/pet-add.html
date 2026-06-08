@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head><th:block th:replace="~{fragments/common :: head}"></th:block></head>
+<body><th:block th:replace="~{fragments/common :: layout}"></th:block>
+<main class="main-content"><header class="top-bar"><h1>➕ 新增宠物</h1><a href="/admin/pets" class="btn btn-ghost">←返回</a></header>
+
+<div class="card form-card">
+<h3>🐾 宠物信息</h3>
+<form id="addForm" enctype="multipart/form-data">
+<div class="form-row"><div class="form-group form-half"><label>宠物名称 <span class="required">*</span></label><input type="text" id="petName" class="input" required placeholder="给宠物起个名字"></div>
+<div class="form-group form-half"><label>所属类型 <span class="required">*</span></label><select id="typeId" class="input" required><option value="">请选择</option><option th:each="t:${types}" th:value="${t.id}" th:text="${t.typeName+'（'+t.category+'）'}"></option></select></div></div>
+<div class="form-row"><div class="form-group form-half"><label>性别</label><select id="gender" class="input"><option value="公">♂ 公</option><option value="母">♀ 母</option><option value="未知">❓ 未知</option></select></div>
+<div class="form-group form-half"><label>年龄（月）</label><input type="number" id="age" class="input" value="0" min="0"></div></div>
+<div class="form-group"><label>颜色</label><input type="text" id="color" class="input" placeholder="如：赤色、蓝灰色"></div>
+<div class="form-group"><label>宠物照片</label><div class="upload-area"><div class="upload-preview" id="previewContainer"><div id="uploadPlaceholder" class="upload-placeholder"><svg viewBox="0 0 48 48" width="40"><circle cx="24" cy="20" r="12" fill="#FFE4E1"/><circle cx="18" cy="18" r="3.5" fill="#333"/><circle cx="28" cy="18" r="3.5" fill="#333"/></svg><span>点击上传宠物照片</span></div><img id="photoPreview" style="display:none;max-height:200px;border-radius:10px"></div><input type="file" id="photoFile" class="file-input" accept="image/*" onchange="previewImage(this)"></div></div>
+<div class="form-row"><div class="form-group form-half"><label>健康状态</label><select id="healthStatus" class="input"><option value="健康">🟢 健康</option><option value="待诊">🟠 待诊</option><option value="治疗中">💊 治疗中</option></select></div></div>
+<div class="form-group"><label>过往病史</label><textarea id="medicalHistory" class="input" rows="2" placeholder="如：曾患皮肤病已治愈"></textarea></div>
+<div class="form-group"><label>当前治疗情况</label><textarea id="currentTreatment" class="input" rows="2" placeholder="如：每日热敷右后腿"></textarea></div>
+<button type="submit" class="btn btn-primary">➕ 新增宠物</button>
+</form></div></main>
+
+<script th:inline="javascript">
+function previewImage(i){if(i.files&&i.files[0]){var r=new FileReader();r.onload=function(e){var img=document.getElementById('photoPreview');img.src=e.target.result;img.style.display='block';document.getElementById('uploadPlaceholder').style.display='none'};r.readAsDataURL(i.files[0])}}
+document.getElementById('addForm').addEventListener('submit',function(e){e.preventDefault();var fd=new FormData();['petName','typeId','gender','age','color','healthStatus','medicalHistory','currentTreatment'].forEach(function(f){fd.append(f,document.getElementById(f).value)});var pf=document.getElementById('photoFile').files[0];if(pf)fd.append('photoFile',pf);fetch('/admin/api/pets',{method:'POST',body:fd}).then(r=>r.json()).then(res=>{alert(res.message);if(res.code===200)window.location.href='/admin/pets/'+res.data.id+'/edit'})});
+</script></body></html>

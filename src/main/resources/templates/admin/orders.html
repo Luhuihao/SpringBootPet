@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head><th:block th:replace="~{fragments/common :: head}"></th:block></head>
+<body><th:block th:replace="~{fragments/common :: layout}"></th:block>
+<main class="main-content"><header class="top-bar"><h1>📦 订单管理</h1></header>
+<div class="card"><table class="table" style="width:100%;border-collapse:collapse"><thead><tr style="background:#FFF0F3"><th>订单号</th><th>用户</th><th>宠物</th><th>类型</th><th>金额</th><th>状态</th><th>时间</th><th>操作</th></tr></thead><tbody>
+<tr th:each="o:${orders}"><td th:text="${o.orderNo}"></td><td th:text="${o.nickname}"></td><td th:text="${o.petName}"></td><td th:text="${o.orderType=='ADOPTION'?'🏠领养':'🛒购买'}"></td><td th:text="'¥'+${o.amount}"></td><td><span class="badge" th:classappend="${o.status=='PAID'}?'badge-green':(${o.status=='COMPLETED'}?'badge-blue':'badge-orange')" th:text="${o.status}"></span></td><td th:text="${#temporals.format(o.createdAt,'yyyy-MM-dd HH:mm')}"></td><td><button th:if="${o.status=='PAID'}" class="btn btn-sm btn-primary" th:onclick="'confirmOrder('+${o.id}+')'">确认完成</button></td></tr></tbody></table></div></main>
+<script>function confirmOrder(id){if(!confirm('确认订单已完成？'))return;fetch('/admin/api/orders/'+id+'/confirm',{method:'POST'}).then(r=>r.json()).then(res=>{alert(res.message);location.reload()})}</script>
+<style>.table td,.table th{padding:10px 14px;border-bottom:1px solid #F0E6EF;font-size:14px}</style>
+</body></html>

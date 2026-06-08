@@ -1,0 +1,7 @@
+<!DOCTYPE html><html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head><th:block th:replace="~{fragments/common :: head}"></th:block></head>
+<body><th:block th:replace="~{fragments/common :: layout}"></th:block>
+<main class="main-content"><header class="top-bar"><h1>📦 我的订单</h1></header>
+<div id="orderList"><div class="loading-text">加载中...</div></div></main>
+<script>fetch('/user/api/orders').then(r=>r.json()).then(data=>{var h='';if(data.length){data.forEach(o=>{h+='<div class="card" style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;align-items:center"><div><strong>'+o.orderNo+'</strong> <span class="badge badge-cat">'+(o.orderType==='ADOPTION'?'🏠领养':'🛒购买')+'</span></div><span class="badge '+(o.status==='PAID'?'badge-green':o.status==='COMPLETED'?'badge-blue':'badge-orange')+'">'+o.status+'</span></div><div style="margin-top:8px">🐾 '+o.petName+' | 💰 ¥'+o.amount+'</div><div style="margin-top:8px;font-size:12px;color:#999">'+o.createdAt+'</div>'+(o.status==='PENDING_PAYMENT'?'<a href="/user/payment/'+o.id+'" class="btn btn-sm btn-primary" style="margin-top:8px">去支付</a>':'')+'</div>'})}else h='<div class="empty-state">暂无订单</div>';document.getElementById('orderList').innerHTML=h})</script>
+</body></html>

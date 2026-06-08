@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head><th:block th:replace="~{fragments/common :: head}"></th:block></head>
+<body><th:block th:replace="~{fragments/common :: layout}"></th:block>
+<main class="main-content"><header class="top-bar"><h1>🐾 宠物管理</h1><a href="/admin/pets/add" class="btn btn-primary">+ 新增宠物</a></header>
+<div class="search-bar">
+<input type="text" id="sn" class="input" placeholder="搜索名称">
+<select id="sc" class="input" onchange="onCatChange()"><option value="">📂 全部分类</option><option value="犬">🐕犬</option><option value="猫">🐱猫</option><option value="兔">🐰兔</option><option value="小型萌宠">🐹小型萌宠</option><option value="鸟">🐦鸟</option><option value="爬行/两栖">🦎爬行/两栖</option><option value="鱼">🐟鱼</option><option value="虫">🕷️虫</option></select>
+<select id="st" class="input"><option value="">🔍 全部品种</option></select>
+<button class="btn btn-secondary" onclick="load()">搜索</button></div>
+<div class="pet-info-grid" id="list"></div><div class="pagination" id="pg"></div></main>
+<script th:inline="javascript">var cp=1,allT=[];
+fetch('/pet-type/api/all').then(r=>r.json()).then(res=>{if(res.data){allT=res.data;fillT(allT)}});
+function fillT(types){var s=document.getElementById('st');s.innerHTML='<option value="">🔍全部品种</option>';types.forEach(t=>{s.innerHTML+='<option value="'+t.id+'">'+t.typeName+'</option>'})}
+function onCatChange(){var c=document.getElementById('sc').value;if(!c){fillT(allT);return}fetch('/pet-type/api/by-category?category='+encodeURIComponent(c)).then(r=>r.json()).then(res=>{if(res.data)fillT(res.data)})}
+function load(p){cp=p||1;var ps=new URLSearchParams({page:cp,limit:9});var n=sn.value,t=st.value,c=sc.value;if(n)ps.append('petName',n);if(t)ps.append('typeId',t);if(c)ps.append('category',c);
+fetch('/pet-info/api/page?'+ps).then(r=>r.json()).then(res=>{var h='';if(res.data&&res.data.records.length){res.data.records.forEach(p=>{h+='<div class="pet-card"><div class="pet-card-img">'+(p.photoUrl?'<img src=\''+p.photoUrl+'\'>':'<div class="pet-avatar-placeholder">🐾</div>')+'</div><div class="pet-card-body"><div class="pet-card-header"><h4>'+p.petName+'</h4><span class="badge '+(p.healthStatus==='健康'?'badge-green':p.healthStatus==='待诊'?'badge-orange':'badge-blue')+'">'+p.healthStatus+'</span></div><span class="badge badge-cat" style="margin-bottom:6px">'+(p.typeName||'')+' · '+(p.category||'')+'</span><div class="pet-card-meta"><span>'+p.gender+'</span><span>'+p.age+'个月</span><span>'+p.status+'</span></div>'+(p.medicalHistory?'<div style="font-size:12px;color:#999;margin-bottom:4px">📋'+(p.medicalHistory.length>30?p.medicalHistory.substring(0,30)+'...':p.medicalHistory)+'</div>':'')+'<div style="font-size:12px;color:#999;margin-bottom:6px">💊'+(p.currentTreatment||'无治疗')+'</div><div class="pet-card-actions"><a href="/admin/pets/'+p.id+'/edit" class="btn btn-sm btn-outline">编辑治疗</a></div></div></div>'})}else h='<div class="empty-state">暂无数据</div>';list.innerHTML=h;var pg='';if(res.data)for(var i=1;i<=res.data.pages;i++)pg+='<button class="page-btn'+(i===res.data.current?' active':'')+'" onclick="load('+i+')">'+i+'</button>';document.getElementById('pg').innerHTML=pg})}load()</script>
+</body></html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+
+<!-- ===== HEAD 片段 ===== -->
+<th:block th:fragment="head" th:remove="tag">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:,">
+    <title>🐾 小黑宠物医院</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js"></script>
+</th:block>
+
+<!-- ===== 顶部导航栏 + 侧边栏 ===== -->
+<th:block th:fragment="layout" th:remove="tag">
+    <!-- 顶部栏 -->
+    <header class="top-header">
+        <a th:href="@{/index}" class="header-brand">
+            <svg viewBox="0 0 48 48" width="32" height="32">
+                <circle cx="24" cy="20" r="14" fill="#FFB6C1"/>
+                <circle cx="18" cy="18" r="4" fill="#FFF"/><circle cx="18" cy="18" r="2" fill="#333"/>
+                <circle cx="28" cy="18" r="4" fill="#FFF"/><circle cx="28" cy="18" r="2" fill="#333"/>
+                <ellipse cx="23" cy="26" rx="3" ry="2" fill="#333"/>
+                <path d="M20 30 Q23 35 26 30" stroke="#333" stroke-width="1.5" fill="none"/>
+                <ellipse cx="14" cy="8" rx="4" ry="6" fill="#FFB6C1"/>
+                <ellipse cx="34" cy="8" rx="4" ry="6" fill="#FFB6C1"/>
+            </svg>
+            <span>小黑宠物医院</span>
+        </a>
+        <nav class="header-nav">
+            <a th:href="@{/index}" class="hn-item" data-hn="index">首页</a>
+            <a th:href="@{/pets}" class="hn-item" data-hn="pets">浏览宠物</a>
+            <a th:href="@{/user/adopt}" class="hn-item" data-hn="adopt">爱心领养</a>
+            <a th:href="@{/user/purchase}" class="hn-item" data-hn="purchase">宠物商城</a>
+        </nav>
+        <div class="header-user" id="headerUser">
+            <a href="/login" class="btn btn-sm btn-primary" id="btnLogin">登 录</a>
+        </div>
+    </header>
+    <!-- 侧边栏（仅管理员可见） -->
+    <aside class="sidebar" id="adminSidebar" style="display:none">
+        <div class="sidebar-label">🔧 后台管理</div>
+        <nav class="sidebar-nav">
+            <a href="/admin/pets" class="nav-item" data-nav="admin-pets">
+                <span>🐾 宠物管理</span>
+            </a>
+            <a href="/admin/medications" class="nav-item" data-nav="admin-meds">
+                <span>💊 药品目录</span>
+            </a>
+            <a href="/admin/orders" class="nav-item" data-nav="admin-orders">
+                <span>📦 订单管理</span>
+            </a>
+        </nav>
+    </aside>
+    <script>
+    // 读取 user_info cookie
+    function getUserInfo(){
+        var c=document.cookie.split(';').find(function(c){return c.trim().startsWith('user_info=')});
+        if(!c)return null;
+        try{return JSON.parse(decodeURIComponent(c.split('=')[1]))}catch(e){return null}
+    }
+    // 是否已登录
+    function isLoggedIn(){return !!getUserInfo()}
+    (function(){
+        var p=window.location.pathname;
+        // 顶部导航高亮
+        document.querySelectorAll('.hn-item[data-hn]').forEach(function(el){
+            var n=el.getAttribute('data-hn');
+            if(n==='index'&&(p==='/'||p==='/index'))el.classList.add('active');
+            else if(n==='pets'&&(p.indexOf('/pets')===0||p.indexOf('/pet-detail')===0))el.classList.add('active');
+            else if(n==='adopt'&&p.indexOf('/user/adopt')===0)el.classList.add('active');
+            else if(n==='purchase'&&p.indexOf('/user/purchase')===0)el.classList.add('active');
+        });
+        // 侧边栏高亮
+        document.querySelectorAll('.nav-item[data-nav]').forEach(function(el){
+            if(p.indexOf(el.getAttribute('data-nav').replace('-','/'))>=0)el.classList.add('active');
+        });
+        // 登录状态更新 UI
+        var info=getUserInfo();
+        if(info){
+            var html='';
+            if(info.role==='ADMIN'){
+                html+='<a href="/admin/pets" class="btn btn-sm btn-outline" style="margin-right:6px">后台</a>';
+                document.getElementById('adminSidebar').style.display='flex';
+                var mc=document.querySelector('.main-content');
+                if(mc)mc.classList.add('with-sidebar');
+            }
+            html+='<a href="/user/profile" title="个人中心" style="display:flex;align-items:center;gap:6px;margin-left:8px">';
+            html+='<svg viewBox="0 0 40 40" width="36" height="36" style="border-radius:50%;background:linear-gradient(135deg,#FFB6C1,#D5C8E8)"><circle cx="20" cy="14" r="7" fill="#FFF" opacity="0.8"/><ellipse cx="20" cy="30" rx="12" ry="8" fill="#FFF" opacity="0.6"/></svg>';
+            html+='<span style="font-size:13px;color:#666">'+info.nickname+'</span></a>';
+            document.getElementById('headerUser').innerHTML=html;
+        }
+    })();
+    function logout(){
+        fetch('/api/auth/logout',{method:'POST'}).then(function(){window.location.href='/'});
+    }
+    function requireLogin(url){
+        if(!isLoggedIn()){window.location.href='/login?redirect='+encodeURIComponent(url||window.location.href);return false;}
+        window.location.href=url;return true;
+    }
+    </script>
+
+<!-- ====== 🏥 小黑AI助手 ====== -->
+<div id="aiHelper" style="position:fixed;bottom:28px;right:28px;z-index:9999">
+    <div id="aiChatBox" style="display:none;position:absolute;bottom:70px;right:0;width:370px;height:480px;background:#FFF;border-radius:20px;box-shadow:0 12px 48px rgba(0,0,0,0.18);overflow:hidden;flex-direction:column">
+        <div style="background:linear-gradient(135deg,#FFB6C1,#FF85A2);color:#FFF;padding:14px 18px;display:flex;justify-content:space-between;align-items:center">
+            <div style="display:flex;align-items:center;gap:10px">
+                <img src="/img/ai-helper.png" width="32" height="32" style="border-radius:50%;object-fit:cover">
+                <div><div style="font-weight:700;font-size:14px">小黑AI助手</div><div style="font-size:11px;opacity:0.85">宠物医院智能客服</div></div>
+            </div>
+            <button onclick="toggleAiChat()" style="background:none;border:none;color:#FFF;font-size:20px;cursor:pointer;padding:2px 6px">✕</button>
+        </div>
+        <div id="aiMessages" style="flex:1;overflow-y:auto;padding:14px;font-size:13px;line-height:1.7;background:#FFF8F0">
+            <div style="display:flex;gap:8px;margin-bottom:12px"><svg viewBox="0 0 30 30" width="28" height="28" style="border-radius:50%;flex-shrink:0;background:#FFB6C1"><circle cx="15" cy="12" r="7" fill="#FFF"/><circle cx="12" cy="11" r="2.2" fill="#333"/><circle cx="18" cy="11" r="2.2" fill="#333"/></svg><div style="background:#FFF;padding:10px 14px;border-radius:12px 12px 12px 4px;max-width:250px">🐾 你好！我是小黑宠物医院的AI助手~<br>可以问我：<br>• 宠物品种推荐<br>• 日常护理知识<br>• 领养/购买流程<br>• 常见疾病咨询<br>有什么可以帮你的？😊</div></div>
+        </div>
+        <div style="padding:10px 14px;border-top:1px solid #F0E6EF;display:flex;gap:8px;background:#FFF">
+            <input type="text" id="aiInput" class="input" placeholder="输入问题..." style="flex:1;font-size:13px" onkeydown="if(event.key==='Enter')sendAiMsg()">
+            <button onclick="sendAiMsg()" style="background:linear-gradient(135deg,#FFB6C1,#FF85A2);color:#FFF;border:none;border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:13px;white-space:nowrap">发送</button>
+        </div>
+    </div>
+    <button id="aiFab" onclick="toggleAiChat()" title="小黑AI助手" style="width:80px;height:80px;border-radius:50%;border:none;cursor:pointer;box-shadow:0 6px 20px rgba(255,133,162,0.45);padding:0;overflow:hidden"><img src="/img/ai-helper.png" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block"></button>
+</div>
+<style>
+#aiFab:hover{transform:scale(1.08);box-shadow:0 8px 28px rgba(255,133,162,0.55);transition:0.3s}
+#aiMessages::-webkit-scrollbar{width:5px}#aiMessages::-webkit-scrollbar-thumb{background:#E8D5E0;border-radius:3px}
+</style>
+<script th:inline="javascript">
+// AI 配置
+var AI_KEY='sk-b782b3747afa401ab4deb0af5d0ec4bb',AI_URL='https://api.deepseek.com/v1/chat/completions',AI_MODEL='deepseek-chat';
+var AI_SYSTEM='你是小黑宠物医院的AI客服助手。\n职责：\n1. 回答宠物品种（犬/猫/兔/小型萌宠/鸟/爬行两栖/鱼/虫）特点。\n2. 宠物日常护理建议。\n3. 领养和购买流程。\n4. 常见疾病基础知识。\n5. 医院服务介绍。\n规则：回复2-5句话，不超过150字，用emoji，需就诊时建议到院。保持温柔专业的宠物医生助理语气。';
+var aiMsgs=[{role:'system',content:AI_SYSTEM}],aiSending=false;
+
+function toggleAiChat(){
+    var box=document.getElementById('aiChatBox'),fab=document.getElementById('aiFab');
+    if(box.style.display==='none'||!box.style.display){box.style.display='flex';fab.style.display='none'}else{box.style.display='none';fab.style.display='flex'}
+}
+async function sendAiMsg(){
+    var input=document.getElementById('aiInput'),text=input.value.trim();if(!text||aiSending)return;
+    var msgs=document.getElementById('aiMessages');
+    msgs.innerHTML+='<div style="display:flex;gap:8px;margin-bottom:12px;justify-content:flex-end"><div style="background:linear-gradient(135deg,#FFB6C1,#FF85A2);color:#FFF;padding:10px 14px;border-radius:12px 12px 4px 12px;max-width:230px;font-size:13px">'+text+'</div></div>';
+    input.value='';msgs.scrollTop=msgs.scrollHeight;aiSending=true;
+    var thinkHtml='<div style="display:flex;gap:8px;margin-bottom:12px" id="aiThinking"><svg viewBox="0 0 30 30" width="28" height="28" style="border-radius:50%;flex-shrink:0;background:#FFD700"><text x="15" y="19" text-anchor="middle" font-size="12">⏳</text></svg><div style="background:#FFF;padding:10px 14px;border-radius:12px 12px 12px 4px;max-width:250px;color:#999">思考中...</div></div>';
+    msgs.innerHTML+=thinkHtml;msgs.scrollTop=msgs.scrollHeight;
+    aiMsgs.push({role:'user',content:text});
+    try{
+        var resp=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+AI_KEY},body:JSON.stringify({model:AI_MODEL,messages:aiMsgs,temperature:0.7,max_tokens:500})});
+        var data=await resp.json(),reply=data?.choices?.[0]?.message?.content||'抱歉，暂时无法回复~';
+        aiMsgs.push({role:'assistant',content:reply});
+        var t=document.getElementById('aiThinking');if(t)t.remove();
+        msgs.innerHTML+='<div style="display:flex;gap:8px;margin-bottom:12px"><svg viewBox="0 0 30 30" width="28" height="28" style="border-radius:50%;flex-shrink:0;background:#FFB6C1"><circle cx="15" cy="12" r="7" fill="#FFF"/><circle cx="12" cy="11" r="2.2" fill="#333"/><circle cx="18" cy="11" r="2.2" fill="#333"/></svg><div style="background:#FFF;padding:10px 14px;border-radius:12px 12px 12px 4px;max-width:250px;font-size:13px">'+reply+'</div></div>';
+    }catch(e){
+        var t2=document.getElementById('aiThinking');if(t2)t2.remove();
+        msgs.innerHTML+='<div style="color:#E57373;font-size:12px;margin-bottom:8px">❌ 网络错误，请稍后重试</div>';
+    }
+    aiSending=false;msgs.scrollTop=msgs.scrollHeight;
+}
+
+</script>
+</th:block>
+</html>

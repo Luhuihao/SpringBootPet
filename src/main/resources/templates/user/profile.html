@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head><th:block th:replace="~{fragments/common :: head}"></th:block></head>
+<body><th:block th:replace="~{fragments/common :: layout}"></th:block>
+<main class="main-content"><header class="top-bar"><h1>👤 个人中心</h1></header>
+<div class="card" style="max-width:500px;margin:0 auto;text-align:center">
+<div style="margin-bottom:24px">
+<svg viewBox="0 0 80 80" width="80" height="80" style="border-radius:50%;background:linear-gradient(135deg,#FFB6C1,#D5C8E8)"><circle cx="40" cy="28" r="14" fill="#FFF" opacity="0.8"/><ellipse cx="40" cy="60" rx="24" ry="16" fill="#FFF" opacity="0.6"/></svg>
+</div>
+<h2 id="profileNickname">加载中...</h2>
+<p id="profileUsername" style="color:#999"></p>
+<div class="detail-grid" style="margin-top:24px;text-align:left">
+<div class="detail-item"><span class="detail-label">角色</span><span class="detail-value" id="profileRole">-</span></div>
+</div>
+<div style="margin-top:32px;display:flex;gap:12px;justify-content:center">
+<a href="/user/orders" class="btn btn-outline">📦 我的订单</a>
+<button class="btn btn-ghost" onclick="logout()" style="color:#E57373">🚪 退出登录</button>
+</div></div></main>
+<script>
+(function(){
+    var c=document.cookie.split(';').find(function(c){return c.trim().startsWith('user_info=')});
+    if(c){try{var info=JSON.parse(decodeURIComponent(c.split('=')[1]));document.getElementById('profileNickname').textContent=info.nickname||info.username;document.getElementById('profileUsername').textContent='@'+info.username;document.getElementById('profileRole').textContent=info.role==='ADMIN'?'🔧 管理员':'🐾 宠物爱好者'}catch(e){}}else{window.location.href='/login?redirect=/user/profile'}
+})();</script>
+</body></html>

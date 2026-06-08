@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head><th:block th:replace="~{fragments/common :: head}"></th:block></head>
+<body><th:block th:replace="~{fragments/common :: layout}"></th:block>
+<main class="main-content"><header class="top-bar"><h1 th:text="${orderType=='ADOPTION'?'❤️领养申请':'🛒购买下单'}"></h1><a href="javascript:history.back()" class="btn btn-ghost">←返回</a></header>
+<div class="card form-card">
+<div style="display:flex;gap:20px;margin-bottom:24px;padding:16px;background:#FFF0F3;border-radius:12px">
+<div style="font-size:56px">🐾</div>
+<div><h3 th:text="${pet.petName}"></h3><p th:text="${pet.typeName+' · '+pet.gender+' · '+pet.age+'个月'}"></p><p th:if="${orderType=='PURCHASE'}" style="font-size:24px;color:#FF85A2;font-weight:700" th:text="'¥'+${pet.price}"></p><p th:if="${orderType=='ADOPTION'}" style="color:#4CAF50;font-weight:600">🏠 免费领养</p></div></div>
+<form id="orderForm">
+<input type="hidden" id="petId" th:value="${pet.id}"><input type="hidden" id="orderType" th:value="${orderType}">
+<div class="form-group"><label>真实姓名 <span class="required">*</span></label><input type="text" id="realName" class="input" required></div>
+<div class="form-group"><label>电话 <span class="required">*</span></label><input type="text" id="phone" class="input" required></div>
+<div class="form-row"><div class="form-group form-half"><label>职业</label><input type="text" id="occupation" class="input"></div>
+<div class="form-group form-half"><label>工作情况 <span class="required">*</span></label><select id="employmentStatus" class="input" required><option value="">请选择</option><option value="就业中">💼就业中</option><option value="待业">🏠待业</option></select></div></div>
+<div class="form-group"><label>家庭住址 <span class="required">*</span></label><input type="text" id="address" class="input" required></div>
+<button type="submit" class="btn btn-primary" th:text="${orderType=='ADOPTION'?'❤️确认领养':'🛒确认购买'}"></button>
+</form></div></main>
+<script th:inline="javascript">
+document.getElementById('orderForm').addEventListener('submit',function(e){e.preventDefault();var body={petId:parseInt(document.getElementById('petId').value),orderType:document.getElementById('orderType').value,realName:document.getElementById('realName').value,phone:document.getElementById('phone').value,occupation:document.getElementById('occupation').value,employmentStatus:document.getElementById('employmentStatus').value,address:document.getElementById('address').value};
+fetch('/user/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json()).then(res=>{alert(res.message);if(res.code===200)window.location.href='/user/payment/'+res.data.orderId})})</script>
+</body></html>

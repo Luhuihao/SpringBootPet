@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head><th:block th:replace="~{fragments/common :: head}"></th:block></head>
+<body><th:block th:replace="~{fragments/common :: layout}"></th:block>
+<main class="main-content"><header class="top-bar"><h1>🛒 宠物商城</h1><p class="subtitle">精选健康萌宠，带回家陪伴你</p></header>
+<div class="pet-info-grid">
+<div th:each="pet:${pets}" class="pet-card">
+<div class="pet-card-img"><img th:if="${pet.photoUrl!=null}" th:src="@{${pet.photoUrl}}"><div th:unless="${pet.photoUrl!=null}" class="pet-avatar-placeholder">🐾</div></div>
+<div class="pet-card-body"><div class="pet-card-header"><h4 th:text="${pet.petName}"></h4><span class="badge badge-green" th:text="${pet.healthStatus}"></span></div>
+<div class="pet-card-meta"><span th:text="${pet.gender}"></span><span th:text="${pet.age+'个月'}"></span><span th:text="${pet.color}"></span></div>
+<div style="margin-top:8px"><span class="badge badge-cat" th:text="${pet.typeName}"></span>
+<span th:if="${pet.isNeutered}" class="badge badge-blue">已绝育</span></div>
+<div style="margin-top:8px;font-size:22px;color:#FF85A2;font-weight:700" th:text="'¥'+${pet.price}"></div>
+<a th:attr="onclick='requireLogin(&quot;/user/order/'+${pet.id}+'?type=PURCHASE&quot;)'" href="javascript:void(0)" class="btn btn-primary" style="margin-top:8px">🛒 立即购买</a></div></div>
+</div>
+<div th:if="${#lists.isEmpty(pets)}" class="empty-state">🛒 暂时没有可购买的宠物</div>
+</main></body></html>

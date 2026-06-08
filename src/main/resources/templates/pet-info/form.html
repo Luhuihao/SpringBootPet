@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/common :: head}"></th:block>
+</head>
+<body>
+    <th:block th:replace="~{fragments/common :: sidebar}"></th:block>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <h1 th:text="${petInfo == null} ? '✨ 新增宠物信息' : '✏️ 编辑宠物信息'">新增宠物信息</h1>
+            <a href="/pet-info/list" class="btn btn-ghost">← 返回列表</a>
+        </header>
+
+        <div class="card form-card">
+            <form id="petForm" enctype="multipart/form-data">
+                <input type="hidden" id="petId" th:value="${petInfo?.id}">
+
+                <div class="form-row">
+                    <div class="form-group form-half">
+                        <label>宠物名称 <span class="required">*</span></label>
+                        <input type="text" id="petName" class="input" placeholder="给宠物取个可爱的名字" required th:value="${petInfo?.petName}">
+                    </div>
+                    <div class="form-group form-half">
+                        <label>所属类型 <span class="required">*</span></label>
+                        <select id="typeId" class="input" required>
+                            <option value="">请选择类型</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group form-half">
+                        <label>性别 <span class="required">*</span></label>
+                        <select id="gender" class="input" required>
+                            <option value="">请选择性别</option>
+                            <option value="公" th:selected="${petInfo?.gender == '公'}">♂️ 公</option>
+                            <option value="母" th:selected="${petInfo?.gender == '母'}">♀️ 母</option>
+                            <option value="未知" th:selected="${petInfo?.gender == '未知'}">❓ 未知</option>
+                        </select>
+                    </div>
+                    <div class="form-group form-half">
+                        <label>年龄（月）</label>
+                        <input type="number" id="age" class="input" placeholder="0" min="0" max="300" th:value="${petInfo?.age}">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group form-half">
+                        <label>颜色</label>
+                        <input type="text" id="color" class="input" placeholder="如：赤色、蓝灰色" th:value="${petInfo?.color}">
+                    </div>
+                    <div class="form-group form-half">
+                        <label>健康状态 <span class="required">*</span></label>
+                        <select id="healthStatus" class="input" required>
+                            <option value="健康" th:selected="${petInfo?.healthStatus == '健康'}">🟢 健康</option>
+                            <option value="待诊" th:selected="${petInfo?.healthStatus == '待诊'}">🟠 待诊</option>
+                            <option value="已绝育" th:selected="${petInfo?.healthStatus == '已绝育'}">🔵 已绝育</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>宠物照片</label>
+                    <div class="upload-area">
+                        <div class="upload-preview" id="previewContainer">
+                            <div id="uploadPlaceholder" class="upload-placeholder">
+                                <svg viewBox="0 0 48 48" width="48" height="48">
+                                    <circle cx="24" cy="20" r="12" fill="#FFE4E1"/>
+                                    <circle cx="18" cy="18" r="3.5" fill="#333"/>
+                                    <circle cx="18" cy="18" r="1.8" fill="#FFF"/>
+                                    <circle cx="28" cy="18" r="3.5" fill="#333"/>
+                                    <circle cx="28" cy="18" r="1.8" fill="#FFF"/>
+                                    <ellipse cx="23" cy="25" rx="3" ry="2" fill="#FFB6C1"/>
+                                    <path d="M20 29 Q23 32 26 29" stroke="#333" stroke-width="1.2" fill="none"/>
+                                </svg>
+                                <span>点击上传宠物萌照</span>
+                            </div>
+                        </div>
+                        <input type="file" id="photoFile" class="file-input" accept="image/*" onchange="previewImage(this)">
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" id="submitBtn">💾 保存</button>
+                    <a href="/pet-info/list" class="btn btn-ghost">取消</a>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script th:inline="javascript">
+        var petId = document.getElementById('petId').value;
+        var selectedTypeId = /*[[${petInfo?.typeId}]]*/ null;
+
+        // 加载类型下拉框
+        fetch('/pet-type/api/all')
+            .then(r => r.json())
+            .then(res => {
+                var sel = document.getElementById('typeId');
+                if (res.data) {
+                    res.data.forEach(function(t) {
+                        var opt = document.createElement('option');
+                        opt.value = t.id;
+                        opt.textContent = t.typeName + ' (' + t.category + ')';
+                        if (t.id == selectedTypeId) opt.selected = true;
+                        sel.appendChild(opt);
+                    });
+                }
+            });
+
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('photoPreview').src = e.target.result;
+                    document.getElementById('photoPreview').style.display = 'block';
+                    document.getElementById('uploadPlaceholder').style.display = 'none';
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        document.getElementById('petForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            var formData = new FormData();
+            formData.append('petName', document.getElementById('petName').value);
+            formData.append('typeId', document.getElementById('typeId').value);
+            formData.append('gender', document.getElementById('gender').value);
+            formData.append('age', document.getElementById('age').value || '0');
+            formData.append('color', document.getElementById('color').value);
+            formData.append('healthStatus', document.getElementById('healthStatus').value);
+            var file = document.getElementById('photoFile').files[0];
+            if (file) formData.append('photoFile', file);
+
+            var url = petId ? '/pet-info/api/' + petId : '/pet-info/api';
+            var method = petId ? 'PUT' : 'POST';
+
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('submitBtn').textContent = '保存中...';
+
+            fetch(url, { method: method, body: formData })
+            .then(r => r.json())
+            .then(res => {
+                alert(res.message);
+                if (res.code === 200) {
+                    window.location.href = '/pet-info/list';
+                }
+            })
+            .catch(err => {
+                alert('保存失败：' + err.message);
+            })
+            .finally(() => {
+                document.getElementById('submitBtn').disabled = false;
+                document.getElementById('submitBtn').textContent = '💾 保存';
+            });
+        });
+    </script>
+</body>
+</html>

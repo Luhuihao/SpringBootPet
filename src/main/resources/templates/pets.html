@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head><th:block th:replace="~{fragments/common :: head}"></th:block></head>
+<body><th:block th:replace="~{fragments/common :: layout}"></th:block>
+<main class="main-content">
+<header class="top-bar"><h1>🐾 在院萌宠</h1></header>
+<div class="search-bar">
+    <input type="text" id="searchName" class="input" placeholder="🔍 搜索宠物名称...">
+    <select id="searchCategory" class="input" onchange="onCategoryChange()">
+        <option value="">📂 全部分类</option>
+        <option value="犬">🐕 犬</option><option value="猫">🐱 猫</option>
+        <option value="兔">🐰 兔</option><option value="小型萌宠">🐹 小型萌宠</option>
+        <option value="鸟">🐦 鸟</option><option value="爬行/两栖">🦎 爬行/两栖</option>
+        <option value="鱼">🐟 鱼</option><option value="虫">🕷️ 虫</option>
+    </select>
+    <select id="searchType" class="input"><option value="">🔍 全部品种</option></select>
+    <select id="searchStatus" class="input">
+        <option value="">全部状态</option><option value="健康">🟢健康</option><option value="待诊">🟠待诊</option><option value="治疗中">💊治疗中</option>
+    </select>
+    <button class="btn btn-secondary" onclick="loadPets()">搜索</button>
+    <button class="btn btn-ghost" onclick="resetFilter()">重置</button>
+</div>
+<div class="pet-info-grid" id="petList"><div class="loading-text">加载中...</div></div>
+<div class="pagination" id="pagination"></div>
+</main>
+<script th:inline="javascript">
+var cp=1, allTypes=[];
+// 初始加载全部类型
+fetch('/pet-type/api/all').then(r=>r.json()).then(res=>{if(res.data){allTypes=res.data;fillTypeSelect(allTypes)}});
+function fillTypeSelect(types){var s=document.getElementById('searchType');s.innerHTML='<option value="">🔍 全部品种</option>';types.forEach(t=>{s.innerHTML+='<option value="'+t.id+'">'+t.typeName+'</option>'})}
+function onCategoryChange(){var c=document.getElementById('searchCategory').value;if(!c){fillTypeSelect(allTypes);return}fetch('/pet-type/api/by-category?category='+encodeURIComponent(c)).then(r=>r.json()).then(res=>{if(res.data)fillTypeSelect(res.data)})}
+function resetFilter(){document.getElementById('searchName').value='';document.getElementById('searchCategory').value='';document.getElementById('searchType').value='';document.getElementById('searchStatus').value='';fillTypeSelect(allTypes);loadPets()}
+function loadPets(p){cp=p||1;var ps=new URLSearchParams({page:cp,limit:9});var n=document.getElementById('searchName').value;var t=document.getElementById('searchType').value;var s=document.getElementById('searchStatus').value;var c=document.getElementById('searchCategory').value;if(n)ps.append('petName',n);if(t)ps.append('typeId',t);if(s)ps.append('healthStatus',s);if(c)ps.append('category',c);
+fetch('/pet-info/api/page?'+ps).then(r=>r.json()).then(res=>{var h='';if(res.data&&res.data.records.length>0){res.data.records.forEach(p=>{h+='<div class="pet-card" onclick="location.href=\'/pet-detail/'+p.id+'\'" style="cursor:pointer"><div class="pet-card-img">'+(p.photoUrl?'<img src=\''+p.photoUrl+'\'>':'<div class="pet-avatar-placeholder">'+(p.gender==='公'?'🐕':'🐩')+'</div>')+'</div><div class="pet-card-body"><div class="pet-card-header"><h4>'+p.petName+'</h4><span class="badge '+(p.healthStatus==='健康'?'badge-green':p.healthStatus==='待诊'?'badge-orange':'badge-blue')+'">'+p.healthStatus+'</span></div><div class="pet-card-meta"><span>'+p.gender+'</span><span>'+p.age+'个月</span><span>'+p.color+'</span></div><div class="pet-card-type"><span class="badge badge-cat">'+(p.typeName||'')+'</span>'+(p.isAdoptable?'<span class="badge badge-green">可领养</span>':'')+(p.isPurchasable?'<span class="badge badge-orange">¥'+p.price+'</span>':'')+'</div>'+(p.medicalHistory?'<div style="font-size:12px;color:#999;margin-top:4px;line-height:1.4">📋'+(p.medicalHistory.length>40?p.medicalHistory.substring(0,40)+'...':p.medicalHistory)+'</div>':'')+'<div style="font-size:12px;color:#999;margin-top:2px">💊'+(p.currentTreatment||'暂无治疗')+'</div></div></div>'})}else{h='<div class="empty-state">🐾 暂无宠物</div>'}document.getElementById('petList').innerHTML=h;var pg='';if(res.data)for(var i=1;i<=res.data.pages;i++)pg+='<button class="page-btn'+(i===res.data.current?' active':'')+'" onclick="loadPets('+i+')">'+i+'</button>';document.getElementById('pagination').innerHTML=pg})}
+loadPets();
+</script>
+</body></html>

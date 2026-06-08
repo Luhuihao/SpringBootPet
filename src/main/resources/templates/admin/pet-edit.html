@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head><th:block th:replace="~{fragments/common :: head}"></th:block></head>
+<body><th:block th:replace="~{fragments/common :: layout}"></th:block>
+<main class="main-content"><header class="top-bar"><h1>✏️ 编辑：<span th:text="${pet.petName}"></span></h1><a href="/admin/pets" class="btn btn-ghost">←返回</a></header>
+
+<div class="card form-card" style="margin-bottom:24px">
+<h3>🐾 基本信息</h3>
+<form id="basicForm" enctype="multipart/form-data"><input type="hidden" id="petId" th:value="${pet.id}">
+<div class="form-row"><div class="form-group form-half"><label>宠物名称 <span class="required">*</span></label><input type="text" id="petName" class="input" required th:value="${pet.petName}"></div>
+<div class="form-group form-half"><label>所属类型 <span class="required">*</span></label><select id="typeId" class="input" required><option value="">请选择</option><option th:each="t:${types}" th:value="${t.id}" th:text="${t.typeName+'（'+t.category+'）'}" th:selected="${t.id==pet.typeId}"></option></select></div></div>
+<div class="form-row"><div class="form-group form-half"><label>性别</label><select id="gender" class="input"><option value="公" th:selected="${pet.gender=='公'}">♂ 公</option><option value="母" th:selected="${pet.gender=='母'}">♀ 母</option><option value="未知" th:selected="${pet.gender=='未知'}">❓未知</option></select></div>
+<div class="form-group form-half"><label>年龄（月）</label><input type="number" id="age" class="input" th:value="${pet.age}" min="0"></div></div>
+<div class="form-group"><label>颜色</label><input type="text" id="color" class="input" th:value="${pet.color}"></div>
+<div class="form-group"><label>宠物照片</label><div class="upload-area"><div class="upload-preview" id="previewContainer"><img th:if="${pet.photoUrl!=null}" th:src="@{${pet.photoUrl}}" id="photoPreview"><div id="uploadPlaceholder" class="upload-placeholder" th:style="${pet.photoUrl!=null}?'display:none':''"><svg viewBox="0 0 48 48" width="40"><circle cx="24" cy="20" r="12" fill="#FFE4E1"/><circle cx="18" cy="18" r="3.5" fill="#333"/><circle cx="28" cy="18" r="3.5" fill="#333"/></svg><span>点击上传照片</span></div></div><input type="file" id="photoFile" class="file-input" accept="image/*" onchange="previewImage(this)"></div></div>
+<div class="form-row"><div class="form-group form-half"><label>健康状态</label><select id="healthStatus" class="input"><option value="健康" th:selected="${pet.healthStatus=='健康'}">🟢健康</option><option value="待诊" th:selected="${pet.healthStatus=='待诊'}">🟠待诊</option><option value="治疗中" th:selected="${pet.healthStatus=='治疗中'}">💊治疗中</option><option value="已绝育" th:selected="${pet.healthStatus=='已绝育'}">🔵已绝育</option></select></div>
+<div class="form-group form-half"><label>宠物状态</label><select id="status" class="input"><option value="在院" th:selected="${pet.status=='在院'}">🏥在院</option><option value="已领养" th:selected="${pet.status=='已领养'}">🏠已领养</option><option value="已售出" th:selected="${pet.status=='已售出'}">💰已售出</option></select></div></div>
+<div class="form-group"><label>过往病史</label><textarea id="medicalHistory" class="input" rows="2" th:text="${pet.medicalHistory}"></textarea></div>
+<div class="form-group"><label>当前治疗情况</label><textarea id="currentTreatment" class="input" rows="2" th:text="${pet.currentTreatment}"></textarea></div>
+<div class="form-row"><div class="form-group form-half"><label><input type="checkbox" id="isNeutered" th:checked="${pet.isNeutered}"> 已绝育</label></div>
+<div class="form-group form-half"><label><input type="checkbox" id="isInHeat" th:checked="${pet.isInHeat}"> 发情期</label></div></div>
+<div class="form-row"><div class="form-group form-half"><label><input type="checkbox" id="isAdoptable" th:checked="${pet.isAdoptable}"> 可领养</label></div>
+<div class="form-group form-half"><label><input type="checkbox" id="isPurchasable" th:checked="${pet.isPurchasable}"> 可购买</label></div></div>
+<div class="form-group"><label>购买价格（元）</label><input type="number" id="price" class="input" step="0.01" th:value="${pet.price}"></div>
+<button type="submit" class="btn btn-primary">💾 保存基本信息</button>
+</form></div>
+
+<!-- 处方区域 -->
+<div class="card form-card">
+<h3>💊 开具处方</h3>
+<div class="form-group"><label>选择病情</label><select id="diseaseSelect" class="input" onchange="loadMeds()"><option value="">请选择病情</option><option th:each="d:${diseaseNames}" th:value="${d}" th:text="${d}"></option></select></div>
+<form id="prescriptionForm"><input type="hidden" id="rxPetId" th:value="${pet.id}">
+<div class="form-row"><div class="form-group form-half"><label>药品</label><select id="medicationId" class="input" required><option value="">请先选择病情</option></select></div>
+<div class="form-group form-half"><label>剂量</label><input type="text" id="dosage" class="input" placeholder="每次1片" required></div></div>
+<div class="form-row"><div class="form-group form-half"><label>频次</label><input type="text" id="frequency" class="input" placeholder="每日2次" required></div>
+<div class="form-group form-half"><label>开始日期</label><input type="date" id="startDate" class="input" required></div></div>
+<div class="form-row"><div class="form-group form-half"><label>结束日期</label><input type="date" id="endDate" class="input"></div>
+<div class="form-group form-half"><label>备注</label><input type="text" id="notes" class="input"></div></div>
+<button type="submit" class="btn btn-primary">💊 开具处方</button></form>
+
+<h3 style="margin-top:20px">📋 处方记录</h3>
+<table class="table"><thead><tr><th>药品</th><th>剂量</th><th>频次</th><th>日期</th><th>备注</th></tr></thead><tbody>
+<tr th:each="rx:${prescriptions}"><td th:text="${rx.medicationName}"></td><td th:text="${rx.dosage}"></td><td th:text="${rx.frequency}"></td><td th:text="${rx.startDate}+'~'+${rx.endDate}"></td><td th:text="${rx.notes}"></td></tr>
+<tr th:if="${#lists.isEmpty(prescriptions)}"><td colspan="5" style="text-align:center;padding:20px;color:#999">暂无处方</td></tr></tbody></table></div></main>
+
+<script th:inline="javascript">
+function previewImage(i){if(i.files&&i.files[0]){var r=new FileReader();r.onload=function(e){document.getElementById('photoPreview').src=e.target.result;document.getElementById('photoPreview').style.display='block';document.getElementById('uploadPlaceholder').style.display='none'};r.readAsDataURL(i.files[0])}}
+function loadMeds(){var d=document.getElementById('diseaseSelect').value;if(!d)return;fetch('/admin/api/medications/by-disease?disease='+d).then(r=>r.json()).then(data=>{var s=document.getElementById('medicationId');s.innerHTML='';data.forEach(m=>{s.innerHTML+='<option value="'+m.id+'">'+m.name+' ('+m.category+')</option>'})})}
+// 保存基本信息
+document.getElementById('basicForm').addEventListener('submit',function(e){e.preventDefault();var fd=new FormData();var fields=['petName','typeId','gender','age','color','healthStatus','status','medicalHistory','currentTreatment'];fields.forEach(function(f){fd.append(f,document.getElementById(f).value)});['isNeutered','isInHeat','isAdoptable','isPurchasable'].forEach(function(f){fd.append(f,document.getElementById(f).checked)});fd.append('price',document.getElementById('price').value);var pf=document.getElementById('photoFile').files[0];if(pf)fd.append('photoFile',pf);var id=document.getElementById('petId').value;fetch('/admin/api/pets/'+id,{method:'POST',body:fd}).then(r=>r.json()).then(res=>{alert(res.message);if(res.code===200)location.reload()})});
+// 开具处方
+document.getElementById('prescriptionForm').addEventListener('submit',function(e){e.preventDefault();var fd=new FormData();fd.append('petId',document.getElementById('rxPetId').value);fd.append('medicationId',document.getElementById('medicationId').value);fd.append('dosage',document.getElementById('dosage').value);fd.append('frequency',document.getElementById('frequency').value);fd.append('startDate',document.getElementById('startDate').value);fd.append('endDate',document.getElementById('endDate').value);fd.append('notes',document.getElementById('notes').value);fetch('/admin/api/prescription',{method:'POST',body:fd}).then(r=>r.json()).then(res=>{alert(res.message);if(res.code===200)location.reload()})});
+</script></body></html>

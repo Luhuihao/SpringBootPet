@@ -1,0 +1,8 @@
+<!DOCTYPE html><html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head><th:block th:replace="~{fragments/common :: head}"></th:block></head>
+<body><th:block th:replace="~{fragments/common :: layout}"></th:block>
+<main class="main-content"><header class="top-bar"><h1>💊 药品目录</h1></header>
+<div class="card"><table class="table" style="width:100%;border-collapse:collapse"><thead><tr style="background:#FFF0F3"><th>ID</th><th>名称</th><th>分类</th><th>说明</th><th>用法用量</th><th>单价</th></tr></thead><tbody>
+<tr th:each="m:${medications}"><td th:text="${m.id}"></td><td th:text="${m.name}"></td><td th:text="${m.category}"></td><td th:text="${m.description}"></td><td th:text="${m.usageInstruction}"></td><td th:text="'¥'+${m.unitPrice}"></td></tr></tbody></table></div></main>
+<style>.table td,.table th{padding:10px 14px;border-bottom:1px solid #F0E6EF;font-size:14px}</style>
+</body></html>

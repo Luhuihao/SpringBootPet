@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head><th:block th:replace="~{fragments/common :: head}"></th:block>
+<style>.login-page{display:flex;min-height:100vh;align-items:center;justify-content:center;background:linear-gradient(135deg,#FFF0F3,#F3EFFF)}.login-card{background:#FFF;border-radius:24px;padding:48px 40px;width:400px;box-shadow:0 16px 48px rgba(200,180,210,0.3);text-align:center}.login-card h1{font-size:28px;margin-bottom:8px;color:#4A4A4A}.login-card .sub{color:#999;margin-bottom:32px}.login-card .input{width:100%;margin-bottom:16px}.login-card .btn{width:100%;padding:14px;font-size:16px}.login-link{margin-top:16px;font-size:13px;color:#999}.login-link a{color:#FF85A2;font-weight:600}</style></head>
+<body class="login-page">
+<div class="login-card">
+<div style="font-size:48px;margin-bottom:12px">🐾</div>
+<h1>注册账户</h1><p class="sub">加入小黑宠物医院</p>
+<form id="regForm"><input type="text" id="username" class="input" placeholder="用户名" required><input type="text" id="nickname" class="input" placeholder="昵称"><input type="password" id="password" class="input" placeholder="密码" required><button type="submit" class="btn btn-primary">注 册</button></form>
+<div id="msg" style="color:#E57373;margin-top:12px;font-size:13px"></div>
+<div class="login-link">已有账户？<a href="/login">去登录</a></div></div>
+<script>document.getElementById('regForm').addEventListener('submit',function(e){e.preventDefault();fetch('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:document.getElementById('username').value,nickname:document.getElementById('nickname').value,password:document.getElementById('password').value})}).then(r=>r.json()).then(res=>{if(res.code===200){alert('注册成功！请登录');location.href='/login'}else{document.getElementById('msg').textContent=res.message}})})</script>
+</body></html>

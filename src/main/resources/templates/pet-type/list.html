@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/common :: head}"></th:block>
+</head>
+<body>
+    <th:block th:replace="~{fragments/common :: sidebar}"></th:block>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <h1>🐾 宠物类型管理</h1>
+            <a href="/pet-type/add" class="btn btn-primary">+ 新增类型</a>
+        </header>
+
+        <!-- 搜索栏 -->
+        <div class="search-bar">
+            <input type="text" id="searchName" class="input" placeholder="🔍 搜索类型名称...">
+            <select id="searchCategory" class="input">
+                <option value="">全部分类</option>
+                <option value="犬">🐕 犬</option>
+                <option value="猫">🐱 猫</option>
+                <option value="兔">🐰 兔</option>
+                <option value="小型萌宠">🐹 小型萌宠</option>
+                <option value="鸟">🐦 鸟</option>
+                <option value="爬行/两栖">🦎 爬行/两栖</option>
+                <option value="鱼">🐟 鱼</option>
+                <option value="虫">🕷️ 虫</option>
+            </select>
+            <button class="btn btn-secondary" onclick="loadPage(1)">搜索</button>
+            <button class="btn btn-ghost" onclick="resetSearch()">重置</button>
+        </div>
+
+        <!-- 类型卡片列表 -->
+        <div class="pet-type-grid" id="typeList">
+            <div class="loading-text">加载中...</div>
+        </div>
+
+        <!-- 分页 -->
+        <div class="pagination" id="pagination"></div>
+    </main>
+
+    <script th:inline="javascript">
+    var currentPage = 1;
+
+    function loadPage(page) {
+        currentPage = page;
+        var name = document.getElementById('searchName').value;
+        var cat = document.getElementById('searchCategory').value;
+        var params = new URLSearchParams({ page: page, limit: 10 });
+        if(name) params.append('typeName', name);
+        if(cat) params.append('category', cat);
+
+        fetch('/pet-type/api/page?' + params)
+            .then(r => r.json())
+            .then(res => {
+                var html = '';
+                if (res.data && res.data.records.length > 0) {
+                    res.data.records.forEach(function(t) {
+                        html += `
+                        <div class="type-card">
+                            <div class="type-card-img">
+                                getTypeSvg(t.typeName)
+                            </div>
+                            <div class="type-card-body">
+                                <h4>${t.typeName}</h4>
+                                <span class="badge badge-cat">${t.category}</span>
+                                <p class="type-desc">${t.description || '暂无描述'}</p>
+                                <div class="type-card-actions">
+                                    <a href="/pet-type/edit/${t.id}" class="btn btn-sm btn-outline">编辑</a>
+                                    <button class="btn btn-sm btn-danger" onclick="del(${t.id})">删除</button>
+                                </div>
+                            </div>
+                        </div>`;
+                    });
+                } else {
+                    html = '<div class="empty-state">🐾 暂无数据，点击右上角新增吧~</div>';
+                }
+                document.getElementById('typeList').innerHTML = html;
+                renderPagination(res.data);
+            });
+    }
+
+    function renderPagination(pageData) {
+        if (!pageData) return;
+        var html = '';
+        for (var i = 1; i <= pageData.pages; i++) {
+            html += '<button class="page-btn' + (i === pageData.current ? ' active' : '') + '" onclick="loadPage(' + i + ')">' + i + '</button>';
+        }
+        document.getElementById('pagination').innerHTML = html;
+    }
+
+    function resetSearch() {
+        document.getElementById('searchName').value = '';
+        document.getElementById('searchCategory').value = '';
+        loadPage(1);
+    }
+
+    function del(id) {
+        if (!confirm('确定删除该宠物类型吗？')) return;
+        fetch('/pet-type/api/' + id, { method: 'DELETE' })
+            .then(r => r.json())
+            .then(res => { alert(res.message); loadPage(currentPage); });
+    }
+
+    function getTypeSvg(name) {
+        var svgs = {
+            '柴犬': '<svg viewBox="0 0 120 120" width="100" height="100"><ellipse cx="60" cy="52" rx="28" ry="26" fill="#F4A460"/><ellipse cx="60" cy="54" rx="20" ry="18" fill="#FFF8F0"/><circle cx="48" cy="48" r="5" fill="#333"/><circle cx="48" cy="48" r="2.5" fill="#FFF"/><circle cx="49" cy="47" r="1.2" fill="#FFF"/><circle cx="68" cy="48" r="5" fill="#333"/><circle cx="68" cy="48" r="2.5" fill="#FFF"/><circle cx="69" cy="47" r="1.2" fill="#FFF"/><ellipse cx="58" cy="58" rx="5" ry="3.5" fill="#333"/><path d="M54 62 Q58 67 62 62" stroke="#333" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="36" cy="28" rx="8" ry="10" fill="#F4A460"/><ellipse cx="40" cy="30" rx="5" ry="7" fill="#FFF8F0"/><ellipse cx="84" cy="28" rx="8" ry="10" fill="#F4A460"/><ellipse cx="80" cy="30" rx="5" ry="7" fill="#FFF8F0"/><ellipse cx="60" cy="78" rx="14" ry="6" fill="#F4A460"/></svg>',
+            '英短猫': '<svg viewBox="0 0 120 120" width="100" height="100"><ellipse cx="60" cy="52" rx="30" ry="28" fill="#B0C4DE"/><circle cx="44" cy="46" r="6.5" fill="#5B8C5A"/><circle cx="44" cy="46" r="3.5" fill="#333"/><circle cx="45" cy="43" r="1.5" fill="#FFF"/><circle cx="72" cy="46" r="6.5" fill="#5B8C5A"/><circle cx="72" cy="46" r="3.5" fill="#333"/><circle cx="73" cy="43" r="1.5" fill="#FFF"/><ellipse cx="58" cy="56" rx="4" ry="2.8" fill="#FFB6C1"/><path d="M54 60 Q58 64 62 60" stroke="#333" stroke-width="1.5" fill="none"/><polygon points="32,32 28,12 44,28" fill="#B0C4DE"/><polygon points="36,30 33,18 44,28" fill="#FFB6C1"/><polygon points="80,32 84,12 68,28" fill="#B0C4DE"/><polygon points="76,30 79,18 68,28" fill="#FFB6C1"/><ellipse cx="60" cy="80" rx="18" ry="8" fill="#B0C4DE"/></svg>',
+            '垂耳兔': '<svg viewBox="0 0 120 120" width="100" height="100"><ellipse cx="60" cy="50" rx="28" ry="26" fill="#FFF5F5"/><ellipse cx="60" cy="30" rx="22" ry="18" fill="#FFF"/><ellipse cx="28" cy="22" rx="8" ry="22" fill="#FFF" transform="rotate(15,28,22)"/><ellipse cx="28" cy="22" rx="5" ry="16" fill="#FFB6C1" transform="rotate(15,28,22)"/><ellipse cx="88" cy="22" rx="8" ry="22" fill="#FFF" transform="rotate(-15,88,22)"/><ellipse cx="88" cy="22" rx="5" ry="16" fill="#FFB6C1" transform="rotate(-15,88,22)"/><circle cx="47" cy="44" r="5.5" fill="#333"/><circle cx="47" cy="44" r="3" fill="#FFF"/><circle cx="48" cy="43" r="1.5" fill="#FFF"/><circle cx="69" cy="44" r="5.5" fill="#333"/><circle cx="69" cy="44" r="3" fill="#FFF"/><circle cx="70" cy="43" r="1.5" fill="#FFF"/><ellipse cx="58" cy="54" rx="3.5" ry="2.5" fill="#FFB6C1"/><ellipse cx="60" cy="76" rx="20" ry="12" fill="#FFF"/></svg>',
+            '金丝熊': '<svg viewBox="0 0 120 120" width="100" height="100"><ellipse cx="60" cy="52" rx="26" ry="24" fill="#DAA520"/><ellipse cx="60" cy="54" rx="17" ry="14" fill="#FFF8DC"/><circle cx="38" cy="32" r="7" fill="#DAA520"/><circle cx="38" cy="32" r="4" fill="#FFB6C1"/><circle cx="78" cy="32" r="7" fill="#DAA520"/><circle cx="78" cy="32" r="4" fill="#FFB6C1"/><circle cx="47" cy="48" r="7" fill="#333"/><circle cx="47" cy="48" r="4" fill="#FFF"/><circle cx="49" cy="46" r="2.2" fill="#FFF"/><circle cx="69" cy="48" r="7" fill="#333"/><circle cx="69" cy="48" r="4" fill="#FFF"/><circle cx="71" cy="46" r="2.2" fill="#FFF"/><ellipse cx="58" cy="58" rx="3.5" ry="2.5" fill="#FFB6C1"/><ellipse cx="60" cy="78" rx="14" ry="8" fill="#DAA520"/></svg>',
+            '玄凤鹦鹉': '<svg viewBox="0 0 120 120" width="100" height="100"><ellipse cx="60" cy="50" rx="22" ry="24" fill="#F5F5DC"/><ellipse cx="60" cy="52" rx="16" ry="15" fill="#FFFFF0"/><path d="M56 28 Q54 10 50 6" stroke="#FFD700" stroke-width="3" fill="#FFD700"/><path d="M60 26 Q62 8 60 4" stroke="#FFD700" stroke-width="3.5" fill="#FFD700"/><path d="M64 28 Q68 10 72 6" stroke="#FFD700" stroke-width="3" fill="#FFD700"/><circle cx="48" cy="44" r="5.5" fill="#333"/><circle cx="48" cy="44" r="3" fill="#FFF"/><circle cx="49" cy="43" r="1.5" fill="#FFF"/><circle cx="68" cy="44" r="5.5" fill="#333"/><circle cx="68" cy="44" r="3" fill="#FFF"/><circle cx="69" cy="43" r="1.5" fill="#FFF"/><circle cx="40" cy="52" r="6" fill="#FF6347" opacity="0.8"/><circle cx="76" cy="52" r="6" fill="#FF6347" opacity="0.8"/><polygon points="56,56 60,56 58,64" fill="#FFA500"/><ellipse cx="60" cy="76" rx="12" ry="8" fill="#F5F5DC"/></svg>'
+        };
+        return svgs[name] || '<svg viewBox="0 0 120 120" width="100" height="100"><circle cx="60" cy="50" r="28" fill="#FFDAB9"/><circle cx="47" cy="46" r="6" fill="#333"/><circle cx="47" cy="46" r="3" fill="#FFF"/><circle cx="48" cy="45" r="1.5" fill="#FFF"/><circle cx="69" cy="46" r="6" fill="#333"/><circle cx="69" cy="46" r="3" fill="#FFF"/><circle cx="70" cy="45" r="1.5" fill="#FFF"/><ellipse cx="58" cy="58" rx="4" ry="3" fill="#FFB6C1"/></svg>';
+    }
+
+    // 初始加载
+    loadPage(1);
+    </script>
+</body>
+</html>

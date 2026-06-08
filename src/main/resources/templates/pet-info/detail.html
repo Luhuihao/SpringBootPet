@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/common :: head}"></th:block>
+</head>
+<body>
+    <th:block th:replace="~{fragments/common :: sidebar}"></th:block>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <h1>📋 宠物详情</h1>
+            <div class="top-actions">
+                <a th:href="@{'/pet-info/edit/' + ${petInfo.id}}" class="btn btn-primary">✏️ 编辑</a>
+                <a href="/pet-info/list" class="btn btn-ghost">← 返回列表</a>
+            </div>
+        </header>
+
+        <div class="detail-layout">
+            <!-- 左侧：照片 -->
+            <div class="detail-photo">
+                <img th:if="${petInfo.photoUrl != null}"
+                     th:src="@{${petInfo.photoUrl}}" alt="宠物照片" class="detail-img">
+                <div th:unless="${petInfo.photoUrl != null}" class="detail-photo-placeholder">
+                    <svg viewBox="0 0 120 120" width="120" height="120">
+                        <circle cx="60" cy="50" r="35" fill="#FFE4E1"/>
+                        <circle cx="45" cy="45" r="8" fill="#333"/>
+                        <circle cx="45" cy="45" r="4" fill="#FFF"/>
+                        <circle cx="46" cy="44" r="2" fill="#FFF"/>
+                        <circle cx="73" cy="45" r="8" fill="#333"/>
+                        <circle cx="73" cy="45" r="4" fill="#FFF"/>
+                        <circle cx="74" cy="44" r="2" fill="#FFF"/>
+                        <ellipse cx="59" cy="58" rx="6" ry="4" fill="#FFB6C1"/>
+                        <path d="M53 64 Q59 70 65 64" stroke="#333" stroke-width="2" fill="none"/>
+                    </svg>
+                    <span>暂无照片</span>
+                </div>
+            </div>
+
+            <!-- 右侧：信息 -->
+            <div class="detail-info">
+                <div class="detail-header">
+                    <h2 th:text="${petInfo.petName}">宠物名称</h2>
+                    <span class="badge badge-lg"
+                          th:classappend="${petInfo.healthStatus == '健康'} ? 'badge-green' : (${petInfo.healthStatus == '待诊'} ? 'badge-orange' : 'badge-blue')"
+                          th:text="${petInfo.healthStatus}">状态</span>
+                </div>
+
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <span class="detail-label">🆔 ID</span>
+                        <span class="detail-value" th:text="${petInfo.id}">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">🐾 所属类型</span>
+                        <span class="detail-value" th:text="${petInfo.typeName + '（' + petInfo.category + '）'}">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">⚧ 性别</span>
+                        <span class="detail-value" th:text="${petInfo.gender}">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">📅 年龄</span>
+                        <span class="detail-value" th:text="${petInfo.age + ' 个月'}">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">🎨 颜色</span>
+                        <span class="detail-value" th:text="${petInfo.color}">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">📝 创建时间</span>
+                        <span class="detail-value" th:text="${#temporals.format(petInfo.createdAt, 'yyyy-MM-dd HH:mm')}">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">🔄 更新时间</span>
+                        <span class="detail-value" th:text="${#temporals.format(petInfo.updatedAt, 'yyyy-MM-dd HH:mm')}">-</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
